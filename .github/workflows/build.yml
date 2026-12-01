@@ -11,11 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack ShakeFall.zip
+      - name: Unpack newest ShakeFall zip
         run: |
-          test -f ShakeFall.zip
+          ls -la
+          best=""; bestv=-1
+          for f in ShakeFall*.zip; do
+            [ -f "$f" ] || continue
+            v=$(echo "$f" | grep -oE '[0-9]+' | head -1 || true)
+            v=${v:-0}
+            if [ "$v" -gt "$bestv" ]; then bestv=$v; best="$f"; fi
+          done
+          if [ -z "$best" ]; then echo "No ShakeFall*.zip in the repository root"; exit 1; fi
+          echo "Using $best"
           mkdir -p src
-          unzip -q ShakeFall.zip -d src
+          unzip -q "$best" -d src
           ls src
 
       - uses: actions/setup-java@v4
@@ -40,5 +49,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ShakeFall-apk
+          name: ShakeFall-v5-apk
           path: src/app/build/outputs/apk/debug/*.apk
